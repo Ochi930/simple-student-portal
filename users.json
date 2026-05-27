@@ -1,0 +1,16 @@
+[
+  {
+    "fullName": "John Adewale Okafor",
+    "email": "john@university.edu",
+    "regNumber": "2023CS0001",
+    "course": "BSc Computer Science",
+    "password": "password123"
+  },
+  {
+    "fullName": "Austine Ochieng",
+    "email": "oaustin054@gmail.com",
+    "regNumber": "1234567",
+    "course": "BSc Computer Science",
+    "password": "123456"
+  }
+]

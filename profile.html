@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Profile - Student Portal</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f4f7fc; color: #0f172a; padding: 28px; }
+    .card { max-width: 820px; margin: 40px auto; background: white; border-radius: 16px; padding: 28px; box-shadow: 0 12px 30px rgba(2,6,23,0.08); border: 1px solid #e6eef8; }
+    .header { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+    .header h1 { font-size:20px; }
+    .meta { margin-top:18px; display:flex; gap:18px; align-items:center; }
+    .avatar { width:72px; height:72px; border-radius:12px; background:#eef2ff; display:flex; align-items:center; justify-content:center; font-size:28px; color:#3730a3; }
+    .details { flex:1; }
+    .details p { margin:6px 0; color:#334155; }
+    .btn { padding:10px 16px; border-radius:10px; border:none; cursor:pointer; font-weight:600; }
+    .btn-logout { background:#ef4444; color:white; }
+    .btn-back { background:transparent; border:1px solid #e2e8f0; color:#0f172a; margin-right:8px; }
+    .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:20px; }
+    .info { background:#fbfdff; border-radius:12px; padding:12px; border:1px solid #eef3ff; }
+    .label { color:#64748b; font-size:13px; }
+    .value { color:#0f172a; font-weight:600; margin-top:6px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1><i class="fas fa-user-circle"></i> My Profile</h1>
+      <div>
+        <button id="backBtn" class="btn btn-back">Back to Dashboard</button>
+        <button id="logoutBtn" class="btn btn-logout">Logout</button>
+      </div>
+    </div>
+    <div class="meta">
+      <div class="avatar" id="avatar">U</div>
+      <div class="details">
+        <h2 id="fullName">Student</h2>
+        <p id="regLine">Reg: —</p>
+        <p id="emailLine">Email: —</p>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info">
+        <div class="label">Registration Number</div>
+        <div class="value" id="regNumberVal">—</div>
+      </div>
+      <div class="info">
+        <div class="label">Course</div>
+        <div class="value" id="courseVal">—</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Show profile using localStorage and try to enrich from backend
+    function fillFromObject(obj) {
+      if (!obj) return;
+      document.getElementById('fullName').textContent = obj.fullName || obj.name || 'Student';
+      document.getElementById('regLine').textContent = 'Reg: ' + (obj.regNumber || obj.regNumber || '—');
+      document.getElementById('regNumberVal').textContent = obj.regNumber || '—';
+      document.getElementById('emailLine').textContent = 'Email: ' + (obj.email || '—');
+      document.getElementById('courseVal').textContent = obj.course || '—';
+      const avatar = document.getElementById('avatar');
+      const initials = (obj.fullName || obj.name || 'U').split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase();
+      avatar.textContent = initials;
+    }
+
+    // Logout clears localStorage keys used for session and returns to login
+    function logout() {
+      localStorage.removeItem('isLoggedIn');
+      localStorage.removeItem('userName');
+      localStorage.removeItem('userRegNumber');
+      window.location.href = 'login.html';
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      logout();
+    });
+    document.getElementById('backBtn').addEventListener('click', () => { window.location.href = 'index.html'; });
+
+    // try to populate from localStorage first
+    const name = localStorage.getItem('userName');
+    const reg = localStorage.getItem('userRegNumber');
+
+    const seed = { fullName: name || 'Student', regNumber: reg || '—' };
+    fillFromObject(seed);
+
+    // try fetch from backend to get email and course
+    if (reg) {
+      fetch('http://localhost:5000/api/users')
+        .then(r => r.json())
+        .then(users => {
+          const found = users.find(u => u.regNumber === reg);
+          if (found) fillFromObject(found);
+        })
+        .catch(()=>{
+          // backend may be offline; keep local values
+        });
+    }
+
+    // redirect to login if not logged in
+    if (localStorage.getItem('isLoggedIn') !== 'true') {
+      // not logged in -> go to login page
+      setTimeout(()=>{ window.location.href = 'login.html'; }, 400);
+    }
+  </script>
+</body>
+</html>
